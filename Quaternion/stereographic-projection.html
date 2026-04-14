@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/libs/CS559/style559.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+      }
+      #wrap {
+        padding: 10px;
+      }
+      canvas {
+        display: block;
+        border: 1px solid #999;
+        background: white;
+      }
+      p {
+        margin: 8px 0 0 0;
+      }
+      .small-note {
+        font-size: 14px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="wrap">
+      <canvas id="canvas" width="720" height="280"></canvas>
+
+      <p class="small-note">Drag the orange point around the circle. Its stereographic projection from the north pole lands on the line at right.</p>
+      <p class="small-note">When the point gets too close to the north pole, the projection runs off toward infinity, so the line point disappears once it is beyond the visible range.</p>
+    </div>
+
+    <script src="./stereographic-projection.js" type="module" defer></script>
+  </body>
+</html>

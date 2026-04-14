@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+
+<!-- CS559 Workbook Pages - page content &copy; 2026, Michael Gleicher -->
+<!-- This page is part of a Workbook developed for the
+    CS559 Computer Graphics Class at the University of Wisconsin
+    https://graphics.cs.wisc.edu/Courses/559-sp2026/ -->
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../../css/workbook.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <script src="../../js/resizeIFrames.js"></script>
+  </head>
+  <body>
+    <div class="container container--outer"><div class="maincolumn">
+<main class="main" role="main">
+  <article class="post">
+    <header class="post__header"><h1 class="post__title">Quaternion Intuition and Interpolation</h1>
+    </header>
+    <div class="content post__content clearfix">
+<p>This page is meant to connect the abstract idea of quaternions to the problem of rotation and interpolation in graphics. </p>
+
+<h2 id="dimensional-leap">1. Understanding from the Complex Plane to 4D Space</h2>
+<p>To understand quaternions, we have to step beyond ordinary 3D intuition. In 2D, a unit complex number can rotate points in the plane. A complex number has one real part and one imaginary part, so it already gives us a compact algebra for planar rotation. Quaternions extend that idea into a higher-dimensional system that can represent 3D orientations much more cleanly.</p>
+
+<p>A quaternion has one real part and three mutually perpendicular imaginary parts <code>(i, j, k)</code>:</p>
+<p><strong>Mathematical definition:</strong> <code>q = a + bi + cj + dk</code></p>
+<p><strong>Rule:</strong> <code>i^2 = j^2 = k^2 = ijk = -1</code></p>
+
+<p>We usually care most about unit quaternions, since unit quaternions can encode rotations. We can view quaternions as "4D complex numbers" that they generalize the 2D complex-number rotation, but with enough structure to describe 3D orientation.</p>
+
+<h2 id="stereographic-projection">2. Stereographic Projection</h2>
+<p>The hard part is that humans do not naturally visualize 4D space. If unit quaternions live on a 4D hypersphere, we need some lower-dimensional picture that still preserves the idea of a curved space being mapped into something flatter. A classic tool for this is <strong>stereographic projection</strong>.</p>
+
+<p>The idea is simple. Pick a pole on a sphere, draw a line from that pole through any other point on the sphere, and extend the line until it hits a lower-dimensional space. That hit point is the projection. In higher dimensions this becomes a powerful way to "step down" from a sphere-like object to something we can actually inspect.</p>
+
+<p>The demo below uses a 2D circle as the stand-in for a higher-dimensional sphere. The target point moves on the circle, and its projection is read off on the vertical axis. The separate line on the right just makes that projected coordinate easier to read.</p>
+
+<div style="border: 2px solid black; padding: 0px 5px 0px 5px; margin: 0;border-radius: 5px;">
+    <a href="./stereographic-projection.html" class="boxtitlelink">Stereographic Projection</a>
+    <iframe
+        title="Stereographic Projection"
+        src="./stereographic-projection.html"
+        class="includebox includebox-standard"
+        width="100%"
+        height="100%"
+        scrolling="no"
+        frameborder="0"
+    ></iframe>
+</div>
+
+<p>In this picture, the red point at <code>(-1, 0)</code> plays the role of the north pole, and the orange point is the one you drag around the circle. The dashed line starts at the north pole, passes through the dragged point, and meets the vertical axis <code>x = 0</code>. That intersection is the projected value.</p>
+
+<p>In the model above, we simplify the high-dimensional logic into 2D. The circle represents the higher-dimensional sphere, and the y-axis represents the lower-dimensional space we are projecting onto. As you drag the target point around the circumference, notice how every position on the sphere maps cleanly to a unique point on the vertical line. For quaternions, the same idea matters because 3D rotations are encoded by quaternion motion in a 4-dimensional space, and what we observe in 3D can be viewed as the lower-dimensional effect of that higher-dimensional structure.</p>
+
+<h2 id="sandwich-formula">3. Why Do We Need the qpq^-1 Formula?</h2>
+<p>If we try to use quaternions the same way we use complex numbers in 2D, it is tempting to think that multiplying a point by a single quaternion should be enough. For a 3D point written as a pure quaternion <code>p</code>, however, a single multiplication like <code>qp</code> does not produce a clean 3D rotation. Quaternion multiplication naturally lives in 4D, and a one-sided multiplication carries along extra behavior that is not the rotation we actually want to see in 3D space.</p>
+
+<p>That is why rotations use the conjugation (or "sandwich") formula <code>qpq^-1</code>. The first multiplication by <code>q</code> introduces the desired rotational effect, while the multiplication by <code>q^-1</code> cancels the unwanted extra-dimensional part and leaves the intended 3D rotation behind. This is also why quaternions built from axis-angle data use the half-angle <code>theta/2</code> rather than the full rotation angle.</p>
+
+<p>This page is not trying to prove that algebra formally. The goal is just to make the formula feel motivated instead of arbitrary. Without the sandwich form, the result is not a nice 3D rotation. With it, quaternions become a practical rotation tool.</p>
+
+<h2 id="animation-and-interpolation">4. Interpolation</h2>
+<p>Since we rarely care only about the starting orientation and the ending orientation but also about the motion in between, interpolation matters a lots. If we linearly interpolate Euler angles, we are just lerping three separate numbers. That can create awkward paths, uneven motion, and other strange behavior.</p>
+
+<p>Quaternion interpolation uses <strong>spherical linear interpolation</strong>, or <strong>slerp</strong>. Instead of pretending orientations live in a flat box of angles, slerp follows the geometry of unit quaternions and moves along the shortest arc at constant angular speed. This is why quaternion interpolation is so useful for animation, camera motion, and skeletal systems.</p>
+
+<div style="border: 2px solid black; padding: 0px 5px 0px 5px; margin: 0;border-radius: 5px;">
+    <a href="./quat-compare-demo.html" class="boxtitlelink">quat-compare-demo.html</a>
+    <iframe
+        title="quat-compare-demo.html"
+        src="./quat-compare-demo.html"
+        class="includebox includebox-standard"
+        width="100%"
+        height="100%"
+        scrolling="no"
+        frameborder="0"
+    ></iframe>
+</div>
+
+<p>Use the start and end Euler angle controls to define two poses, then move the <code>Interpolation T</code> slider from <code>0.0</code> to <code>1.0</code>. The object on the left uses Euler lerp, while the object on the right uses quaternion slerp. The endpoints match; the important difference is the path taken between them.</p>
+
+<p>The rotation of the left object is often indirect or unstable because it is independently changing the X, Y, and Z angle values. The right object feels straight-forward because it interpolates orientation in quaternion space instead of treating the three Euler components as separate coordinates.</p>
+
+<p>The <code>Preset: Same Pose</code> button sets two different Euler triples that represent the same physical orientation, which should not require any rotation. However, Euler lerp numbers may be different even when the actual pose is not, so lerping those numbers can produce unnecessary motion in the middle. Quaternion slerp stays aligned with orientation itself.</p>
+
+<h2 id="takeaway">Takeaway</h2>
+<ul>
+<li>Quaternions extend that idea into a 4D algebra that can represent 3D rotation cleanly and calculate efficiently.</li>
+<li>Stereographic projection maps a sphere onto a plane by sacrificing uniform distance and central symmetry for visual simplicity.</li>
+<li>The sandwich formula <code>qpq^-1</code> is what isolates the correct 3D rotation from quaternion multiplication.</li>
+<li>For interpolation, quaternion slerp usually produces smoother and more natural motion than Euler lerp. That is why quaternions are such a common internal rotation representation in modern graphics systems.</li>
+</ul>
+
+    </div>
+  </article>
+</main>
+    </div></div>
+  </body>
+</html>
